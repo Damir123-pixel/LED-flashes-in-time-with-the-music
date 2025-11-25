@@ -1,0 +1,35 @@
+// -----------------------------
+//  Realtime Music Reactive LED
+//  Arduino + KY-037 / KY-038
+// -----------------------------
+
+int micPin = A0;   // Аналоговый выход микрофона
+int ledPin = 9;    // LED с PWM (очень важно!)
+
+void setup() {
+  Serial.begin(9600);
+  pinMode(ledPin, OUTPUT);
+}
+
+void loop() {
+
+  // Считываем громкость (0–1023)
+  int micValue = analogRead(micPin);
+
+  // Фильтр для сглаживания шума
+  static int smooth = 0;
+  smooth = (smooth * 7 + micValue) / 8;
+
+  // Преобразуем громкость в яркость
+  // Подстрой уровни под свою комнату!
+  int brightness = map(smooth, 200, 900, 0, 255);
+
+  // Защита от выходов за пределы
+  brightness = constrain(brightness, 0, 255);
+
+  // Управляем LED по яркости
+  analogWrite(ledPin, brightness);
+
+  // Для настройки — можешь смотреть уровни в Serial Monitor
+  Serial.println(smooth);
+}
